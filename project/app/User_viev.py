@@ -5,8 +5,9 @@ from project.app.controlers import *
 from project.app.data_base.models import *
 
 class User_Views(MethodView):
-    control : Controlers
-        
+    def __init__(self, control: Controlers):
+        self.control = control
+
     def post(self, iner_request = request):
         
         iner_request_j = dict(iner_request.json)

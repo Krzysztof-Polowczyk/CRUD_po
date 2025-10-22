@@ -9,7 +9,8 @@ from project.app.controlers import *
 from project.app.data_base.models import *
 
 class Task_Views(MethodView):
-    control: Controlers
+    def __init__(self, control: Controlers):
+        self.control = control
 
     def get(self, iner_request=request):
         tasks = self.control.get_tasks()

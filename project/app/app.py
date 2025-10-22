@@ -15,6 +15,7 @@ class Settings:
     DATABASE_URL: str
 
 
+
 class AppFlask(Flask):
     def __init__(
         self,
@@ -43,5 +44,33 @@ class AppFlask(Flask):
             root_path=root_path,
         )
         self._settings = settings
+        self._session = None
+        self._repo = None
+        self._controler = None
 
 
+    def run(self, *args, **kwargs) -> None:
+        # Database initialization
+        engine = create_engine(self._settings.DATABASE_URL)
+        Base.metadata.create_all(engine)
+        # Session setup
+        self._session = scoped_session(sessionmaker(engine))
+        Base.query = self._session.query_property()
+        # Invoke run method from base class
+        self._repo = Persitance(self._session)
+        self._controler = Controlers(self._repo)
+        super().run(*args, **kwargs)
+
+
+
+settings = Settings(
+    DATABASE_URL="postgresql://admin:admin@localhost:5434/po_db"
+)
+
+app = AppFlask(__name__, settings=settings)
+
+user_view = User_Views.as_view("user", app._controler)
+task_view = Task_Views.as_view("task", app._controler)
+
+app.add_url_rule("/user", view_func=user_view, methods=["POST"])
+app.add_url_rule("/task", view_func=task_view, methods=["GET", "POST","PATCH","DELETE"])
